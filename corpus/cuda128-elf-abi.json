@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "kind": "observed-elf-header-evidence-not-isa-support",
+  "toolchain": "ptxas V12.8.93, cuda_12.8.r12.8/compiler.35583870_0",
+  "source": "NvidiaSDM/demos/src/IADD3.ptx",
+  "source_sha256": "565cdc57a721fc6222193832b3a2a8945fe7bc20f9b0713d0bd38b381c709a5e",
+  "transform": "replace .version 8.5 with 8.7; replace .target sm_90a with each requested target",
+  "flags_preserved": true,
+  "windows_inspect_and_raw_replay": "all eight passed; independently encoded instructions = 0",
+  "headers": [
+    {"target": "sm_80", "osabi": 51, "abi_version": 7, "flags": "0x00500550", "length": 4584, "sha256": "d73912f2e4e020f1ff99f08ebae701aa6048243415bcd743109dd15453ce6429"},
+    {"target": "sm_86", "osabi": 51, "abi_version": 7, "flags": "0x00560556", "length": 4584, "sha256": "3a47a950dc8700e4f2e68f5c9a0eeaef7fc6395da70a283fa516022d388ac024"},
+    {"target": "sm_90", "osabi": 51, "abi_version": 7, "flags": "0x005a055a", "length": 5048, "sha256": "764f59d5782bf4d13e89ec52beea021aa587e8297979d934173dc14a463e53d1"},
+    {"target": "sm_90a", "osabi": 51, "abi_version": 7, "flags": "0x005a0d5a", "length": 5048, "sha256": "655c48919546d6378dde1cd3a5344860f303a445b7f2edb80e52dfdb57e6993a"},
+    {"target": "sm_100", "osabi": 65, "abi_version": 8, "flags": "0x06006402", "length": 8456, "sha256": "0f72a6578ddc6929cd52093b6f975348a00b19b28ab51e651f5a881ac570f069"},
+    {"target": "sm_100a", "osabi": 65, "abi_version": 8, "flags": "0x0600640a", "length": 8456, "sha256": "78b08d0187297f42b3ab40e59c1cafcbc830604b7a3aea8ff7b37efdb744326a"},
+    {"target": "sm_120", "osabi": 65, "abi_version": 8, "flags": "0x06007802", "length": 8472, "sha256": "c45e32c0c1404d593f4b11d9169d3fb8bd559f43a7ac5198961361b32a45f2d6"},
+    {"target": "sm_120a", "osabi": 65, "abi_version": 8, "flags": "0x0600780a", "length": 8472, "sha256": "8315776a615f58ac174c5c1d90163c05c708e08a9c0c48ae770ed2cecc8b4397"}
+  ]
+}

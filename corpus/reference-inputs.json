@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "kind": "reference-input-snapshot",
+  "reference_revision": "96a9f72baf00f40b9b299653fcef8d3e2b4a3d49",
+  "path_base": "project-root",
+  "inputs": [
+    {
+      "path": "../CuAssembler/CuAsm/InsAsmRepos/DefaultInsAsmRepos.sm_80.txt",
+      "length": 1607511,
+      "sha256": "902ddc34eb83e1491d5031099af815d00df8b1ff6e6041f91dcdfa886f05bf17"
+    },
+    {
+      "path": "../CuAssembler/CuAsm/InsAsmRepos/DefaultInsAsmRepos.sm_86.txt",
+      "length": 1577855,
+      "sha256": "711a14d123dae114554bcaf669d25d19fc7ca1c6e8e45a694f6ac619435e530c"
+    }
+  ],
+  "notes": "Local reference hashes only. Not a complete PTX round-trip manifest or a claim that the models are all supported. Imported evidence remains under ignored out/."
+}

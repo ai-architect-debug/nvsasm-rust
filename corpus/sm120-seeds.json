@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "purpose": "offline SM120/SM120a preparation, not strict assembly validation",
+  "targets": ["sm_120", "sm_120a"],
+  "ptx_version": "8.7",
+  "cases": [
+    {
+      "id": "IADD3",
+      "source": "demos/src/IADD3.ptx",
+      "required_mnemonics": ["IADD3"],
+      "ptxas_flags": [],
+      "purpose": "integer arithmetic, carry, multiple entry points and control flow"
+    },
+    {
+      "id": "FFMA",
+      "source": "demos/src/FFMA.ptx",
+      "required_mnemonics": ["FFMA"],
+      "ptxas_flags": [],
+      "purpose": "FP32 rounding, FTZ, saturation and immediate operands"
+    },
+    {
+      "id": "LDC",
+      "source": "demos/src/LDC.ptx",
+      "required_mnemonics": ["LDC"],
+      "ptxas_flags": [],
+      "purpose": "constant sections and data-dependent constant loads"
+    }
+  ],
+  "limitations": [
+    "These common-operation seeds do not validate SM120a-only instructions.",
+    "Only the PTX .version and .target directives are adapted; original sources and hashes are retained.",
+    "Existing Hopper Expect-SASS regexes are retained for provenance but are not SM120 acceptance rules.",
+    "Strict SASS-to-cubin assembly is unavailable; replay equality is explicitly not assembler coverage.",
+    "No kernels are loaded or executed by this harness."
+  ]
+}

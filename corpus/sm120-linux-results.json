@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "kind": "verified-preparation-and-replay-results-not-assembler-coverage",
+  "run": "run-001",
+  "completed_utc": "2026-12-16T15:00:58.565452+00:00",
+  "platform": "x86_64-unknown-linux-gnu",
+  "rust_version": "1.85.1",
+  "cuda_ptxas_version": "12.8.93",
+  "cuda_nvdisasm_version": "12.8.90",
+  "gpu": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "driver_version": "580.95.05",
+  "build_and_tests": {
+    "format": "pass",
+    "clippy_warnings_as_errors": "pass",
+    "release_build": "pass",
+    "debug_rust_tests_passed": 28,
+    "release_rust_tests_passed": 28,
+    "python_tests_passed": 13,
+    "additional_abi_fixture_replays_passed": 8
+  },
+  "required_cases": 6,
+  "preparation_passes": 6,
+  "strict_assembly_status": "blocked",
+  "strict_assembly_passes": 0,
+  "independently_encoded_instructions": 0,
+  "gpu_kernels_executed": 0,
+  "evidence": {
+    "local_directory": "out/sm120-linux-run-001/extracted/run-001",
+    "verified_artifact_hashes": 36,
+    "evidence_archive_sha256": "011b1ed834b1efdc23e29d1196d4e287abf4773abe342ea61bdfb1a6bc1e8b29",
+    "full_summary_sha256": "a050f3fd2012d75a4e9b12f5d046b015ea591b30cd1c5ea97703dbaf59a7e976",
+    "source_hash_list_sha256": "fd77f83a6d6826653a4a514bcc82a309e9c694802b243a2c3479d8d18cc30356",
+    "linux_nvsasm_sha256": "56f784f0b79369b2f9648fe0f7c05524255e29e5c944f5bd1e84f72959f142c2",
+    "manifest_sha256": "a55ed36efa8879dc8db98e76417c21032ef941f4a6d4de315f00f08309934f20",
+    "harness_sha256": "a982f3b65b05db14ac51f3a4e006b024572e60a5a88242a4749d62d2e4c836fd"
+  },
+  "cases": [
+    {"target": "sm_120", "seed": "IADD3", "preparation": "pass", "replay_equal": true, "cubin_bytes": 8472, "cubin_sha256": "c45e32c0c1404d593f4b11d9169d3fb8bd559f43a7ac5198961361b32a45f2d6"},
+    {"target": "sm_120", "seed": "FFMA", "preparation": "pass", "replay_equal": true, "cubin_bytes": 6280, "cubin_sha256": "bcb38c80ee6a81fe90d5d1f8574531f2d52af65b497fdb870d033cffb09af541"},
+    {"target": "sm_120", "seed": "LDC", "preparation": "pass", "replay_equal": true, "cubin_bytes": 8392, "cubin_sha256": "da4b54a85f573a5159098a1587d8a04080f36c9ca89287256d3c01ff89fdaffc"},
+    {"target": "sm_120a", "seed": "IADD3", "preparation": "pass", "replay_equal": true, "cubin_bytes": 8472, "cubin_sha256": "8315776a615f58ac174c5c1d90163c05c708e08a9c0c48ae770ed2cecc8b4397"},
+    {"target": "sm_120a", "seed": "FFMA", "preparation": "pass", "replay_equal": true, "cubin_bytes": 6280, "cubin_sha256": "6e82af8d1fa3c064895900301db1b336ec027866cf7c560054548087581e8ca5"},
+    {"target": "sm_120a", "seed": "LDC", "preparation": "pass", "replay_equal": true, "cubin_bytes": 8392, "cubin_sha256": "255f6f0c1c77552182631c85aa961af86ada55d07088088aaf440b39a83cdf0a"}
+  ],
+  "limitations": [
+    "Raw replay copies validated original bytes; it is not SASS assembly.",
+    "These common-operation seeds do not establish SM120a-exclusive instruction coverage.",
+    "No CUDA kernels were launched and no numerical/runtime correctness was tested.",
+    "The strict pipeline remains blocked on the SASS frontend, encoders and lossless capture."
+  ]
+}
