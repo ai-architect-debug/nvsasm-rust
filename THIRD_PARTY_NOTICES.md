@@ -1,6 +1,6 @@
 # Third-party notices
 
-The control-code codec and encoding-model evaluator are based on CuAssembler concepts and implementation behavior. The optional local model importer reads CuAssembler databases without executing their serialization. Reference revision: `96a9f72baf00f40b9b299653fcef8d3e2b4a3d49`.
+The SASS feature parser, control-code codec and encoding-model evaluator are based on CuAssembler concepts and implementation behavior. The optional local model importer reads CuAssembler databases without executing their serialization. The small NOP/MOV regression models in `crates/nvsasm-cli/tests/fixtures/sm80-mini.json` are derived from the SM80 database under the same MIT notice; no reference instruction words are included in that fixture. Reference revision: `96a9f72baf00f40b9b299653fcef8d3e2b4a3d49`.
 
 CuAssembler's applicable notice follows. This does not relicense bundled NVIDIA helper headers or third-party datasets, which have not been copied into this project. Rust dependency licenses are recorded in their packages and `Cargo.lock` pins the selected versions. This workspace is private (`publish = false`).
 

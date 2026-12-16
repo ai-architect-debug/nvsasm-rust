@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "kind": "saved-reference-sass-parsing-and-independent-payload-encoding",
+  "date": "2026-12-16",
+  "platform": "Windows x86_64 MSVC",
+  "rust_version": "1.85.1",
+  "reference_revision": "96a9f72baf00f40b9b299653fcef8d3e2b4a3d49",
+  "rust_tests_debug_passed": 43,
+  "rust_tests_release_passed": 43,
+  "python_tool_tests_passed": 49,
+  "python_tool_tests_skipped": 2,
+  "python_launch_mock_tests_passed": 5,
+  "format_and_clippy": "pass",
+  "release_build": "pass",
+  "targets": [
+    {
+      "target": "sm_80",
+      "source_sha256": "902ddc34eb83e1491d5031099af815d00df8b1ff6e6041f91dcdfa886f05bf17",
+      "parser_records": 3933,
+      "parser_exact": 3933,
+      "encoded_payload_exact": 3523,
+      "quarantined_records": 410,
+      "quarantined_models": 42,
+      "failures": 0,
+      "report": "out/sm80-sass-final.json",
+      "report_sha256": "e52c15880946f135df65bd37989d62f5653e0d82fbc41aecc820e9aafd8d03d2"
+    },
+    {
+      "target": "sm_86",
+      "source_sha256": "711a14d123dae114554bcaf669d25d19fc7ca1c6e8e45a694f6ac619435e530c",
+      "parser_records": 3863,
+      "parser_exact": 3863,
+      "encoded_payload_exact": 3645,
+      "quarantined_records": 218,
+      "quarantined_models": 20,
+      "failures": 0,
+      "report": "out/sm86-sass-final.json",
+      "report_sha256": "a14fa8b59585a5903381c2d9d8bbac0a40f98894b1359d0fdb48cec320bfe1fa"
+    }
+  ],
+  "limitations": [
+    "Reference/training records, not held-out validation.",
+    "Payload comparison excludes original scheduling controls, which are absent from this corpus.",
+    "Full instruction output uses explicitly supplied controls; no raw reference word enters the encoder.",
+    "No complete cubin assembly or Hopper/Blackwell encoding is implemented.",
+    "New code has not been validated on Linux or GPU: authorized SSH endpoint refused connections.",
+    "Real NVIDIA fatbin conversion integration and C++/PTX launch example compilation remain untested."
+  ]
+}

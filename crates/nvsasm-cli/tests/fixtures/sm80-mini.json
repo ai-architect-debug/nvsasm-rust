@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "parser_abi": "cuassembler-feature-vector-v1",
+  "source_sha256": "902ddc34eb83e1491d5031099af815d00df8b1ff6e6041f91dcdfa886f05bf17",
+  "models": [
+    {
+      "model": {"key": "NOP", "backend": "sm80", "modifiers": ["0_NOP"], "value_count": 1,
+        "coefficients": ["0x918", "0x1000"], "denominator": "1", "constraints": [], "conflict_count": 0},
+      "evidence": []
+    },
+    {
+      "model": {"key": "MOV_R_R", "backend": "sm80", "modifiers": ["0_MOV", "2_reuse"], "value_count": 3,
+        "coefficients": ["0xf000000000000000202", "0x8000000000000000000000000000000", "0x1000", "0x10000", "0x100000000"],
+        "denominator": "1", "constraints": [], "conflict_count": 0},
+      "evidence": []
+    }
+  ]
+}

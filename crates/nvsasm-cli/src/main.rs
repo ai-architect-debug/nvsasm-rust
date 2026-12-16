@@ -3,6 +3,9 @@ use nvsasm_core::{
     compare,
     control::ControlCode,
     elf::Cubin,
+    encode::InstructionEncoder,
+    model::ModelDatabase,
+    syntax::{parse_instruction, ParsedInstruction},
     target::{Backend, Target},
 };
 use std::{
@@ -20,7 +23,7 @@ const MAX_INPUT_BYTES: u64 = 256 * 1024 * 1024;
 #[command(
     name = "nvsasm",
     version,
-    about = "Ampere+ cubin tools (container replay, not yet a SASS assembler)"
+    about = "Ampere+ cubin tools and SM80/SM86 single-instruction encoding (not a whole-file assembler)"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -31,6 +34,28 @@ struct Cli {
 enum Command {
     /// Validate and inspect a CUDA ELF64 cubin. No ISA coverage is implied.
     Inspect { input: PathBuf },
+    /// Parse one SASS instruction into typed operands and model features.
+    Parse {
+        instruction: String,
+        #[arg(long)]
+        target: Target,
+        #[arg(long, default_value="0", value_parser=parse_pc)]
+        pc: u64,
+    },
+    /// Encode one SM80/SM86 instruction with explicit controls. Output is 16 bytes, not a cubin.
+    Encode {
+        instruction: String,
+        #[arg(long)]
+        target: Target,
+        #[arg(long)]
+        database: PathBuf,
+        #[arg(long)]
+        control: ControlCode,
+        #[arg(long, default_value="0", value_parser=parse_pc)]
+        pc: u64,
+        #[arg(short, long)]
+        output: Option<PathBuf>,
+    },
     /// Compare every byte, including headers, padding, and trailer (exit 1 on mismatch).
     Compare {
         expected: PathBuf,
@@ -86,13 +111,65 @@ fn write_new(path: &Path, bytes: &[u8]) -> Result<(), Box<dyn Error>> {
     Ok(())
 }
 
+fn parse_pc(text: &str) -> Result<u64, String> {
+    text.strip_prefix("0x")
+        .map_or_else(|| text.parse::<u64>(), |s| u64::from_str_radix(s, 16))
+        .map_err(|e| e.to_string())
+}
+
+fn parsed_json(p: &ParsedInstruction) -> serde_json::Value {
+    serde_json::json!({"backend":p.backend.to_string(),"opcode":p.opcode,"key":p.key,"pc":format!("0x{:x}",p.pc),
+        "values":p.values.iter().map(|v|format!("{v:#x}")).collect::<Vec<_>>(),"modifiers":p.modifiers,
+        "operands":p.operands.iter().map(|o|serde_json::json!({"kind":format!("{:?}",o.kind),"spelling":o.spelling,"form":o.form,
+            "values":o.values.iter().map(|v|format!("{v:#x}")).collect::<Vec<_>>(),"modifiers":o.modifiers})).collect::<Vec<_>>()})
+}
+
 fn run(cli: Cli) -> Result<ExitCode, Box<dyn Error>> {
     match cli.command {
+        Command::Parse {
+            instruction,
+            target,
+            pc,
+        } => {
+            let parsed = parse_instruction(&instruction, target.backend(), pc)?;
+            println!("{}", serde_json::to_string_pretty(&parsed_json(&parsed))?);
+        }
+        Command::Encode {
+            instruction,
+            target,
+            database,
+            control,
+            pc,
+            output,
+        } => {
+            if File::open(&database)?.metadata()?.len() > 64 * 1024 * 1024 {
+                return Err("database exceeds 64 MiB limit".into());
+            }
+            let data = read_bounded(&database)?;
+            if data.len() > 64 * 1024 * 1024 {
+                return Err("database exceeds 64 MiB limit".into());
+            }
+            let db: ModelDatabase = serde_json::from_slice(&data)?;
+            let encoder = InstructionEncoder::from_database(&db, target.backend())?;
+            let result = encoder.encode(&instruction, pc, control)?;
+            if let Some(path) = output {
+                write_new(&path, &result.bytes())?;
+            }
+            println!(
+                "{}",
+                serde_json::to_string_pretty(
+                    &serde_json::json!({"parsed":parsed_json(&result.parsed),
+                "payload":format!("0x{:032x}",result.payload),"word":format!("0x{:032x}",result.word),
+                "little_endian_hex":format!("{:032x}",result.word.swap_bytes()),
+                "control":control.to_string(),"independently_encoded_instructions":1,"whole_cubin":false})
+                )?
+            );
+        }
         Command::Inspect { input } => {
             let bytes = read_bounded(&input)?;
             let cubin = Cubin::parse(&bytes)?;
             let backend = Backend::from_elf_header(cubin.header())?;
-            println!("CUDA ELF64 little-endian; backend {backend}; ISA encoding coverage: not implemented");
+            println!("CUDA ELF64 little-endian; backend {backend}; structural inspection only, no instruction validation");
             println!("{} bytes; SHA-256 {}", bytes.len(), compare::sha256(&bytes));
             println!(
                 "toolkit ELF version {}; flags 0x{:08x}; {} sections; {} segments",

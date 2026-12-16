@@ -1,6 +1,19 @@
 # Test and corpus strategy
 
-Status: implementation in progress, 2026-12-16. Core/CLI and model-arithmetic tests exist; the full round-trip harness and SASS assembler do not yet exist. Existing NvidiaSDM results are not nvsasm-rust test results. See IMPLEMENTATION.md for executed checks.
+Status: implementation in progress, 2026-12-16. Core/CLI and single-instruction SASS parsing/encoding tests exist; the full strict cubin round-trip harness and whole-file assembler do not yet exist. Existing NvidiaSDM results are not nvsasm-rust test results. See SASS_ENCODING.md for current checks and IMPLEMENTATION.md for the earlier foundation.
+
+## Current hardware-test policy
+
+Run GPU/CUDA validation **only on A100 and H100**:
+
+| Hardware | Test targets |
+| --- | --- |
+| A100 | `sm_80` |
+| H100 | `sm_90`, `sm_90a` |
+
+Confirm the selected GPU and compatible toolkit before compiling or launching a hardware test. Do not use the former RTX PRO 6000 host or schedule new SM100/SM120 validation. Existing results and raw fixtures remain historical evidence; do not delete or reinterpret them as H100/A100 results.
+
+Broader assembler target support and local CPU-only tests (including existing SM86/Blackwell parser/format fixtures) remain unchanged. The authored launch example defaults to SM80 and documents separate H100 variants. Missing A100/H100 access is a blocked test, not permission to substitute other hardware. No new hardware run is implied by this policy update.
 
 ## 1. Three different tests
 
@@ -23,9 +36,9 @@ The supported reference scope is SM80/SM86 only. Use:
 ../CuAssembler/CuAsm/InsAsmRepos/DefaultInsAsmRepos.sm_86.txt
 ```
 
-Record their digests and the CuAssembler revision. The safe importer produces data-only models and feature-vector evidence. `cargo xtask verify-models` checks arithmetic and admissibility against those records, quarantining forms with conflict records. This does not test the SASS frontend or whole cubins.
+Record their digests and the CuAssembler revision. The safe importer produces data-only models and paired SASS/feature-vector evidence. `cargo xtask verify-models` checks arithmetic and admissibility against those records. `cargo xtask verify-sass ... --target sm80` additionally checks parsed keys/values/modifier order and independent payload encoding. Conflicted forms are quarantined. Neither test establishes whole-cubin equality; see SASS_ENCODING.md.
 
-No local SM80/SM86 cubin fixture was found. Generate original PTX/cubin/cuasm goldens with a pinned toolkit before claiming complete assembly compatibility. The existing SM61/SM75 pairs are outside the requested ISA scope and are not assembly acceptance fixtures.
+The initial inventory lacked in-scope goldens; the later CUDA 12.8 preparation generated SM80/SM86 IADD3 ABI cubins and SM120/SM120a PTX/cubin/SASS seeds (see SM120_TESTING.md). These are container/preparation fixtures, not completed independent assembly validation. Generate broader pinned PTX/cubin/cuasm goldens before claiming full compatibility. The existing SM61/SM75 pairs are outside the requested ISA scope.
 
 When in-scope goldens are available, run two independent assertions:
 

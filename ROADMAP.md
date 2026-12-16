@@ -2,6 +2,8 @@
 
 Updated 2026-12-16. The project is now a Rust workspace; the full SASS assembler is not implemented. See README.md and IMPLEMENTATION.md for actual capabilities and test results.
 
+**Hardware validation is now restricted to A100 (`sm_80`) and H100 (`sm_90`/`sm_90a`).** Blackwell/RTX hardware test work is paused; prior results are historical only. CPU-only regression tests and the implementation target scope below remain unchanged.
+
 ## Target scope and aliases
 
 Only Ampere and newer are in scope: **SM80, SM86, SM90/SM90a, SM100/SM100a and SM120/SM120a**, plus explicitly validated related variants. `sm90a` aliases SM90, `sm100a` aliases SM100 and `sm120a` aliases SM120. Keep original spellings for PTX/toolchain provenance. Do not silently alias different generations or unknown variants.
@@ -32,8 +34,9 @@ Gate: synthetic malformed/structural tests plus genuine in-scope cubins once ava
 
 - Exact arbitrary-precision evaluation, division, nullspace admissibility and contradiction quarantine.
 - Check imported feature-vector records against saved expected encodings.
-- Next: Rust SASS lexer/parser and CuAssembler-compatible feature lowering; compare keys, values and modifier ordering on SM80/SM86.
-- Register/immediate/predicate/modifier legality and addressing rules; float bit-pattern preservation.
+- Implemented: Rust single-instruction SASS parser and CuAssembler-compatible feature lowering; all 7,796 saved SM80/SM86 parser records match exactly.
+- Implemented: `parse`/`encode` CLI; 7,168 non-conflicted reference payloads encode exactly with explicit scheduling controls.
+- Still needed: held-out parser/encoding evidence, broader hardware legality checks and full-file integration; 62 conflicted models remain quarantined.
 
 Gate: all admitted positive examples and independent mutation/boundary tests pass. Conflicted forms remain unsupported. The encoder receives no original opcode word. Model-record evaluation alone does not complete this milestone.
 
@@ -57,7 +60,7 @@ Gate: parser/model/container tests and held-out examples pass; unsupported cases
 
 ## M5 — Hopper, then Blackwell
 
-- SM90/SM90a backend first using original NvidiaSDM PTX, then SM100/SM100a and SM120/SM120a with independently generated evidence. Offline SM120 preparation can run now without claiming the encoder milestone.
+- SM90/SM90a backend first using original NvidiaSDM PTX. SM100/SM100a and SM120/SM120a remain implementation targets, but new Blackwell hardware/CUDA validation is paused under the A100/H100-only policy; retain prior SM120 preparation as historical evidence.
 - Preserve source target spellings even when they alias an encoder backend.
 - Full 128-bit validation: scheduling, reuse, hidden descriptors, branches, reserved/variant bits.
 - Cover every instruction emitted in each kernel, including setup and padding.

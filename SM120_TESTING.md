@@ -1,5 +1,7 @@
 # SM120 test preparation
 
+**Historical record — inactive test target.** The current user-directed hardware-test policy allows only A100 and H100. Do not rerun the RTX/SM120 commands below unless the user changes that policy. Retain the completed results without treating them as current A100/H100 validation.
+
 Test-host notes, 2026-12-16. Host access details are omitted; the corpus material is not part of this repository.
 
 ## Authorized host and verified tools

@@ -92,10 +92,16 @@ def convert(raw):
         if value_count < 0:
             raise ValueError("invalid feature dimensions")
         evidence = []
-        for values, modi, code in model["InsRepos"]:
+        samples = model["InsRecords"]
+        if len(samples) != len(model["InsRepos"]):
+            raise ValueError("instruction text and feature records are not paired")
+        for (values, modi, code), sample in zip(model["InsRepos"], samples):
             if len(values) != value_count or any(m not in modifier_map for m in modi):
                 raise ValueError("invalid evidence dimensions/modifiers")
-            evidence.append({"values": [integer(v) for v in values], "modifiers": modi, "expected": integer(code)})
+            if len(sample) != 3 or type(sample[0]) is not int or type(sample[2]) is not str or sample[1] != code:
+                raise ValueError("instruction text/code pairing mismatch")
+            evidence.append({"values": [integer(v) for v in values], "modifiers": modi, "expected": integer(code),
+                             "instruction": sample[2], "pc": integer(sample[0])})
         records.append({
             "model": {"key": key, "backend": f"sm{model['Arch']}", "modifiers": modifiers,
                       "value_count": value_count, "coefficients": [integer(row[0]) for row in coefficients],

@@ -210,6 +210,94 @@ fn sm120a_replays_through_sm120_backend_but_control_remains_unvalidated() {
 }
 
 #[test]
+fn parses_and_encodes_real_sm80_fixture_without_reference_words() {
+    let dir = tempdir().unwrap();
+    fs::write(
+        dir.path().join("models.json"),
+        include_bytes!("fixtures/sm80-mini.json"),
+    )
+    .unwrap();
+    let parsed = run(
+        &["parse", "MOV R9, R19;", "--target", "sm80", "--pc", "0x370"],
+        dir.path(),
+    );
+    assert!(
+        parsed.status.success(),
+        "{}",
+        String::from_utf8_lossy(&parsed.stderr)
+    );
+    let p: serde_json::Value = serde_json::from_slice(&parsed.stdout).unwrap();
+    assert_eq!(p["key"], "MOV_R_R");
+    let args = [
+        "encode",
+        "MOV R9, R19; /* 0xDEADBEEF */",
+        "--target",
+        "sm80",
+        "--database",
+        "models.json",
+        "--control",
+        "B------:R-:W-:Y:S00",
+        "-o",
+        "word.bin",
+    ];
+    let result = run(&args, dir.path());
+    assert!(
+        result.status.success(),
+        "{}",
+        String::from_utf8_lossy(&result.stderr)
+    );
+    let output: serde_json::Value = serde_json::from_slice(&result.stdout).unwrap();
+    assert_eq!(output["payload"], "0x0000000000000f000000001300097202");
+    let expected = 0x0000000000000f000000001300097202u128 | (0x7e0u128 << 105);
+    assert_eq!(
+        fs::read(dir.path().join("word.bin")).unwrap(),
+        expected.to_le_bytes()
+    );
+    assert_eq!(run(&args, dir.path()).status.code(), Some(2));
+    let mutation = run(
+        &[
+            "encode",
+            "MOV R10, R19;",
+            "--target",
+            "sm80",
+            "--database",
+            "models.json",
+            "--control",
+            "B------:R-:W-:Y:S00",
+        ],
+        dir.path(),
+    );
+    assert!(mutation.status.success());
+    assert_ne!(
+        serde_json::from_slice::<serde_json::Value>(&mutation.stdout).unwrap()["word"],
+        output["word"]
+    );
+    for (text, target) in [
+        ("MOV.BAD R9,R19;", "sm80"),
+        ("MOV R9,R19;", "sm120a"),
+        ("UNDEF 0x1,0x2;", "sm80"),
+    ] {
+        let error = run(
+            &[
+                "encode",
+                text,
+                "--target",
+                target,
+                "--database",
+                "models.json",
+                "--control",
+                "B------:R-:W-:Y:S00",
+                "-o",
+                "failed.bin",
+            ],
+            dir.path(),
+        );
+        assert_eq!(error.status.code(), Some(2));
+        assert!(!dir.path().join("failed.bin").exists());
+    }
+}
+
+#[test]
 fn invalid_input_never_leaves_an_output() {
     let dir = tempdir().unwrap();
     fs::write(dir.path().join("bad"), b"not an ELF").unwrap();

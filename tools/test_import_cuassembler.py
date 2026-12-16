@@ -34,6 +34,22 @@ class ImportTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.decode("[" * 70 + "0" + "]" * 70)
 
+    def test_instruction_evidence_is_paired_with_exact_code(self):
+        data = b'''CuInsAssemblerRepos({'NOP': CuInsAssembler("", {
+            "Arch": CuSMVersion(80), "InsKey": "NOP", "InsModiSet": {"0_NOP": 0},
+            "PSol": Matrix([[0x918], [0x1000]]), "PSolFac": 1, "ValNullMat": None,
+            "ErrRecords": {}, "InsRepos": [([7], ["0_NOP"], 0x7918)],
+            "InsRecords": [(0x120, 0x7918, "NOP;")]})}, arch=CuSMVersion(80))'''
+        result = importer.convert(data)
+        evidence = result["models"][0]["evidence"][0]
+        self.assertEqual(evidence["instruction"], "NOP;")
+        self.assertEqual(evidence["pc"], "0x120")
+        self.assertEqual(evidence["expected"], "0x7918")
+        for bad in [data.replace(b'(0x120, 0x7918,', b'(0x120, 0x1234,'),
+                    data.replace(b'[(0x120, 0x7918, "NOP;")]', b'[]')]:
+            with self.assertRaises(ValueError):
+                importer.convert(bad)
+
     def test_root_is_not_arbitrary_data(self):
         with self.assertRaises(ValueError):
             importer.convert(b"{}")

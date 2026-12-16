@@ -1,7 +1,11 @@
 use clap::{Parser, Subcommand};
 use nvsasm_core::{
     compare::sha256,
+    control::ControlCode,
+    encode::InstructionEncoder,
     model::{parse_integer, EncodingModel, ModelDatabase, ModelError, SCHEMA_VERSION},
+    syntax::parse_instruction,
+    target::Target,
 };
 use serde::Serialize;
 use std::{
@@ -23,6 +27,14 @@ struct Cli {
 enum Command {
     /// Check exact model arithmetic against imported feature-vector evidence.
     VerifyModels { database: PathBuf },
+    /// Parse paired SASS and encode supported records without original opcode inputs.
+    VerifySass {
+        database: PathBuf,
+        #[arg(long)]
+        target: Target,
+        #[arg(long)]
+        report: Option<PathBuf>,
+    },
     /// Record immutable input digests. Refuses to replace an existing manifest.
     Snapshot {
         #[arg(short, long)]
@@ -61,6 +73,110 @@ fn run(cli: Cli) -> Result<(), Box<dyn Error>> {
             tmp.as_file().sync_all()?;
             tmp.persist_noclobber(output)?;
             println!("Recorded {} input digests (not a test result).", rows.len());
+        }
+        Command::VerifySass {
+            database,
+            target,
+            report,
+        } => {
+            let mut data = Vec::new();
+            File::open(database)?
+                .take(64 * 1024 * 1024 + 1)
+                .read_to_end(&mut data)?;
+            if data.len() > 64 * 1024 * 1024 {
+                return Err("database exceeds 64 MiB limit".into());
+            }
+            let db: ModelDatabase = serde_json::from_slice(&data)?;
+            let encoder = InstructionEncoder::from_database(&db, target.backend())?;
+            let mut records = 0usize;
+            let mut parsed = 0usize;
+            let mut encoded = 0usize;
+            let mut quarantined = 0usize;
+            let mut failures = Vec::new();
+            let control = ControlCode::from_bits(0x7e0)?;
+            for record in &db.models {
+                for (index, e) in record.evidence.iter().enumerate() {
+                    records += 1;
+                    let Some(text) = &e.instruction else {
+                        failures.push(format!(
+                            "{} record {index}: missing SASS evidence",
+                            record.model.key
+                        ));
+                        continue;
+                    };
+                    let pc = u64::from_str_radix(
+                        e.pc.as_deref().unwrap_or("0x0").trim_start_matches("0x"),
+                        16,
+                    )?;
+                    let expected_values = e
+                        .values
+                        .iter()
+                        .map(|s| parse_integer(s))
+                        .collect::<Result<Vec<_>, _>>()?;
+                    let p = match parse_instruction(text, target.backend(), pc) {
+                        Ok(p) => p,
+                        Err(error) => {
+                            failures.push(format!(
+                                "{} record {index}: {text} => {error}",
+                                record.model.key
+                            ));
+                            continue;
+                        }
+                    };
+                    if p.key != record.model.key
+                        || p.values != expected_values
+                        || p.modifiers != e.modifiers
+                    {
+                        failures.push(format!(
+                            "{} record {index}: {text}\nactual: {} {:?} {:?}\nexpected: {:?} {:?}",
+                            record.model.key,
+                            p.key,
+                            p.values,
+                            p.modifiers,
+                            expected_values,
+                            e.modifiers
+                        ));
+                        continue;
+                    }
+                    parsed += 1;
+                    if record.model.conflict_count != 0 {
+                        quarantined += 1;
+                        continue;
+                    }
+                    match encoder.encode(text, pc, control) {
+                        Ok(value)
+                            if parse_integer(&e.expected)? == value.payload.into()
+                                && ControlCode::extract(value.word, target.backend())?
+                                    == control =>
+                        {
+                            encoded += 1
+                        }
+                        result => failures.push(format!(
+                            "{} record {index}: encoding expected {}, got {result:?}",
+                            record.model.key, e.expected
+                        )),
+                    }
+                }
+            }
+            let value = serde_json::json!({"kind":"sass-parser-and-model-record-verification", "target":target.to_string(), "source_sha256":db.source_sha256, "records":records,"parsed_exact":parsed,"encoded_payload_exact":encoded,"quarantined_records":quarantined,"failures":failures,"full_cubin_assembly":false,"original_scheduling_available":false});
+            if let Some(path) = report {
+                let parent = path
+                    .parent()
+                    .filter(|p| !p.as_os_str().is_empty())
+                    .unwrap_or(std::path::Path::new("."));
+                let mut tmp = tempfile::NamedTempFile::new_in(parent)?;
+                serde_json::to_writer_pretty(&mut tmp, &value)?;
+                tmp.write_all(b"\n")?;
+                tmp.persist_noclobber(path)?;
+            }
+            println!("SASS records: {records}; parser exact: {parsed}; independently encoded payloads: {encoded}; quarantined: {quarantined}; failures: {}",failures.len());
+            for failure in failures.iter().take(12) {
+                eprintln!("{failure}");
+            }
+            println!("Saved corpus evidence, not held-out validation. Controls tested explicitly, not recovered from reference words. No cubin assembly claim.");
+            if !failures.is_empty() || encoded == 0 {
+                return Err("SASS verification failed or no supported encodings".into());
+            }
         }
         Command::VerifyModels { database } => {
             let mut data = Vec::new();

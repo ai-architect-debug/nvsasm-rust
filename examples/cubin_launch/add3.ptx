@@ -1,0 +1,43 @@
+// Authored test kernel. ABI: four device pointers, then one uint32 count.
+.version 7.8
+.target sm_80
+.address_size 64
+
+.visible .entry add3(
+    .param .u64 a,
+    .param .u64 b,
+    .param .u64 c,
+    .param .u64 out,
+    .param .u32 n
+)
+{
+    .reg .pred %p;
+    .reg .b32 %r<9>;
+    .reg .b64 %rd<10>;
+
+    ld.param.u64 %rd1, [a];
+    ld.param.u64 %rd2, [b];
+    ld.param.u64 %rd3, [c];
+    ld.param.u64 %rd4, [out];
+    ld.param.u32 %r0, [n];
+    mov.u32 %r1, %tid.x;
+    mov.u32 %r2, %ctaid.x;
+    mov.u32 %r3, %ntid.x;
+    mad.lo.u32 %r4, %r2, %r3, %r1;
+    setp.ge.u32 %p, %r4, %r0;
+    @%p bra DONE;
+
+    mul.wide.u32 %rd5, %r4, 4;
+    add.u64 %rd6, %rd1, %rd5;
+    add.u64 %rd7, %rd2, %rd5;
+    add.u64 %rd8, %rd3, %rd5;
+    add.u64 %rd9, %rd4, %rd5;
+    ld.global.u32 %r5, [%rd6];
+    ld.global.u32 %r6, [%rd7];
+    ld.global.u32 %r7, [%rd8];
+    add.u32 %r8, %r5, %r6;
+    add.u32 %r8, %r8, %r7;
+    st.global.u32 [%rd9], %r8;
+DONE:
+    ret;
+}

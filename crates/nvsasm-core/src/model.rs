@@ -32,6 +32,11 @@ pub struct Evidence {
     pub values: Vec<String>,
     pub modifiers: Vec<String>,
     pub expected: String,
+    /// Optional paired SASS evidence, consumed by verifiers only.
+    #[serde(default)]
+    pub instruction: Option<String>,
+    #[serde(default)]
+    pub pc: Option<String>,
 }
 
 #[derive(Debug, Serialize, Deserialize)]
